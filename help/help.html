@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Help &amp; FAQ — PageShot</title>
+  <link rel="stylesheet" href="../shared/styles.css" />
+  <link rel="stylesheet" href="help.css" />
+</head>
+<body class="ext-page">
+  <header class="ext-topbar">
+    <div class="ext-topbar-inner">
+      <div class="ext-brand">
+        <img src="../assets/icons/icon.svg" alt="" width="30" height="30" />
+        <div>
+          <div class="ext-brand-title">PageShot</div>
+          <div class="ext-brand-sub">Capture full-page website screenshots.</div>
+        </div>
+      </div>
+
+      <nav class="ext-nav" aria-label="Extension pages">
+        <a href="../history/history.html" class="ext-nav-link">History</a>
+        <a href="../settings/settings.html" class="ext-nav-link">Settings</a>
+        <a href="help.html" class="ext-nav-link active" aria-current="page">Help &amp; FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ext-main help-main">
+    <header class="help-head">
+      <h1 class="page-title">Help, Browser Tips &amp; FAQ</h1>
+      <p class="page-subtitle">How PageShot captures full-page websites locally, platform compatibility notes, and troubleshooting.</p>
+    </header>
+
+    <!-- How Full-Page Capture Works -->
+    <section class="card help-section">
+      <h2>How Full-Page Capture Works</h2>
+      <p class="section-intro">
+        PageShot uses the Chrome DevTools Protocol (<code>chrome.debugger</code>) to capture the entire webpage in one shot beyond the viewport — avoiding traditional scroll-and-stitch seams and cut-off sticky sidebars:
+      </p>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-title">Prepare &amp; Filter</div>
+          <p>Waits for page load and webfonts, stabilizes animations, and optionally hides cookie banners or ad containers.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-title">Emulate &amp; Warm Up</div>
+          <p>Applies custom viewport size and scale factor via CDP, scrolls once to trigger lazy-loaded images, then resets cleanly to top.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-title">One-Shot Capture</div>
+          <p>Calls <code>Page.captureScreenshot</code> with <code>captureBeyondViewport: true</code> for seamless layout rendering (or vertical tiles above 16,000 px).</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div class="step-title">Save &amp; Restore</div>
+          <p>Saves PNG, JPEG, or WebP locally in IndexedDB, detaches debugging, and restores your original scroll position and DOM.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform & Browser Tips -->
+    <section class="card help-section">
+      <h2>Browser &amp; Device Tips</h2>
+      <div class="tips-grid">
+        <article class="tip-card">
+          <div class="tip-badge">Chrome &amp; Chromium</div>
+          <h3>Long pages &amp; lazy content</h3>
+          <ul>
+            <li>Enable <strong>Wait for page to finish loading</strong> so lazy-loaded images below the fold finish decoding before each slice.</li>
+            <li>For very tall infinite-scroll feeds, adjust <em>Maximum full-page height</em> in <a href="../settings/settings.html">Settings</a> or toggle off full-page capture.</li>
+            <li>To capture local <code>file://</code> HTML pages, enable <strong>Allow access to file URLs</strong> in <code>chrome://extensions</code>.</li>
+          </ul>
+        </article>
+
+        <article class="tip-card">
+          <div class="tip-badge">Safari (macOS)</div>
+          <h3>Compatibility &amp; limitations</h3>
+          <ul>
+            <li>PageShot is built on Chrome Manifest V3 APIs. Safari does not load unpacked Chrome extensions directly without wrapping via Xcode's <code>safari-web-extension-converter</code>.</li>
+            <li>Safari also applies stricter <code>OffscreenCanvas</code> and tab-capture behavior compared to Chromium.</li>
+            <li>On macOS Safari, you can natively capture a full page anytime by opening <strong>Web Inspector</strong>, right-clicking <code>&lt;html&gt;</code>, and choosing <strong>Capture Screenshot</strong>.</li>
+          </ul>
+        </article>
+
+        <article class="tip-card">
+          <div class="tip-badge">iPhone (iOS)</div>
+          <h3>Mobile capture workflow</h3>
+          <ul>
+            <li>Chrome for iOS runs on iOS WebKit and does not support desktop browser extensions.</li>
+            <li>On iPhone, open the webpage in <strong>Safari</strong>, take a normal hardware screenshot, tap the preview thumbnail, and switch from <strong>Screen</strong> to <strong>Full Page</strong> at the top to save the full webpage as a PDF to Files.</li>
+            <li>To test mobile layouts from desktop Chrome, uncheck <em>Use current viewport</em> and select the <strong>Mobile 390×844</strong> preset in the popup.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="card help-section">
+      <div class="faq-header">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-controls">
+          <button id="btn-expand-all" type="button" class="btn btn-ghost btn-sm">Expand all</button>
+          <button id="btn-collapse-all" type="button" class="btn btn-ghost btn-sm">Collapse all</button>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>How do full-page screenshots work?</summary>
+          <div class="faq-answer">
+            PageShot attaches briefly via <code>chrome.debugger</code>, applies your requested viewport width, height, and device scale factor with <code>Emulation.setDeviceMetricsOverride</code>, warms up lazy images, and calls <code>Page.captureScreenshot</code> with <code>captureBeyondViewport: true</code>. Fixed headers and sticky sidebars render naturally without scroll-and-stitch seams. Pages taller than Chrome's 16,000 px texture cap are tiled cleanly via CDP clip regions, and Chrome displays a brief "started debugging this browser" bar while capturing.
+          </div>
+        </details>
+
+        <details class="faq-item" open>
+          <summary>Why are some elements missing?</summary>
+          <div class="faq-answer">
+            Several web and browser constraints can affect specific elements:
+            <ul>
+              <li><strong>Protected video / DRM streams:</strong> Hardware-protected media renders black due to OS media protection.</li>
+              <li><strong>WebGL canvases:</strong> Canvases created without <code>preserveDrawingBuffer: true</code> may appear blank after buffer swaps.</li>
+              <li><strong>Virtualized feeds:</strong> Lists that unmount off-screen DOM rows only render items currently mounted in DOM.</li>
+              <li><strong>Cookie &amp; ad filters:</strong> If <em>Block cookie banners</em> or <em>Block advertisements</em> is enabled, matching overlay elements and ad requests are suppressed during capture.</li>
+              <li><strong>Extra-tall tiled captures (&gt; 16,000 px):</strong> On pages exceeding Chrome's single-shot GPU texture limit, fixed bars are hidden after tile 1 so they do not repeat across tiles.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Why do certain websites fail to capture?</summary>
+          <div class="faq-answer">
+            Browser security policies block extensions from injecting scripts or capturing screenshots on internal pages such as <code>chrome://</code>, <code>edge://</code>, <code>about:</code>, extension settings, PDF viewer frames, and the Chrome Web Store. Local <code>file://</code> URLs also require turning on <em>Allow access to file URLs</em> in extension settings. If you enter a URL manually outside the active tab, Chrome prompts once for permission to access that domain.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>What is device scale factor?</summary>
+          <div class="faq-answer">
+            Device scale factor (<code>1x</code>, <code>2x</code>, <code>3x</code>) controls the pixel multiplier of the final output image relative to CSS viewport dimensions. On HiDPI / Retina displays (2x native), <code>2x</code> preserves native sharp rendering while <code>1x</code> downsamples cleanly for smaller files. On standard 1x displays, choosing <code>2x</code> or <code>3x</code> scales the stitched canvas proportionally (within Chromium's 16,384 px single-canvas dimension ceiling).
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>What happens to captured screenshots?</summary>
+          <div class="faq-answer">
+            Every screenshot is stored locally inside your browser's IndexedDB database (<code>pageshot-db</code>), along with a lightweight thumbnail for fast browsing in the popup and History page. Old captures are automatically pruned once history exceeds your configured retention limit (20 by default, adjustable in Settings), and you can delete individual captures or clear history anytime.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Does the extension upload screenshots anywhere?</summary>
+          <div class="faq-answer">
+            <strong>No.</strong> All scrolling, stitching, image encoding, thumbnail generation, caching, and storage happen 100% locally inside your browser. PageShot sends zero screenshots, URLs, or telemetry to any external server.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Which browsers are supported?</summary>
+          <div class="faq-answer">
+            PageShot is engineered for modern desktop Chromium browsers supporting Manifest V3, <code>chrome.scripting</code>, and <code>OffscreenCanvas</code> — including <strong>Google Chrome</strong>, <strong>Microsoft Edge</strong>, <strong>Brave</strong>, <strong>Arc</strong>, and <strong>Vivaldi</strong>. Firefox supports many MV3 APIs with minor manifest adjustments, while Safari and iOS require Apple's native or WebKit-adapted workflows described above.
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="help.js"></script>
+</body>
+</html>

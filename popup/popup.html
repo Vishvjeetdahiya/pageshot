@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PageShot</title>
+  <link rel="stylesheet" href="../shared/styles.css" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-shell">
+    <!-- Top Header -->
+    <header class="popup-header">
+      <div class="header-brand">
+        <img src="../assets/icons/icon.svg" alt="" class="header-logo" width="28" height="28" />
+        <div class="header-titles">
+          <h1 class="header-title">PageShot</h1>
+          <p class="header-subtitle">Capture full-page website screenshots.</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          id="btn-nav-history"
+          type="button"
+          class="icon-btn"
+          title="Recent captures"
+          aria-label="Recent captures"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15.5 14" />
+          </svg>
+          <span id="history-dot" class="nav-dot hidden" aria-hidden="true"></span>
+        </button>
+
+        <button
+          id="btn-nav-help"
+          type="button"
+          class="icon-btn"
+          title="Help &amp; FAQ"
+          aria-label="Help and FAQ"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </button>
+
+        <button
+          id="btn-nav-settings"
+          type="button"
+          class="icon-btn"
+          title="Preferences &amp; defaults"
+          aria-label="Preferences and defaults"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- View 1: Main Capture Configuration -->
+    <main id="view-capture" class="popup-content">
+      <!-- Website URL -->
+      <section class="field-group">
+        <div class="field-header">
+          <label for="url-input" class="section-label">Website URL</label>
+          <button id="btn-reset-url" type="button" class="link-btn hidden">
+            Use active tab
+          </button>
+        </div>
+        <div class="url-input-wrap">
+          <span class="url-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+          </span>
+          <input
+            id="url-input"
+            type="url"
+            class="text-input url-input"
+            placeholder="https://example.com"
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <button
+            id="btn-clear-url"
+            type="button"
+            class="url-clear-btn hidden"
+            title="Clear URL"
+            aria-label="Clear URL"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="url-status-banner" class="alert hidden" role="status"></div>
+      </section>
+
+      <!-- Image Settings -->
+      <section class="config-card">
+        <div class="config-card-header">
+          <span class="section-label">Image Settings</span>
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">Format</span>
+          <div class="segmented" role="radiogroup" aria-label="Image format">
+            <button type="button" class="segmented-btn active" data-format="png" aria-checked="true" role="radio">PNG</button>
+            <button type="button" class="segmented-btn" data-format="jpeg" aria-checked="false" role="radio">JPEG</button>
+            <button type="button" class="segmented-btn" data-format="webp" aria-checked="false" role="radio">WebP</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <label for="quality-slider" class="control-label">Quality</label>
+          <div class="quality-wrap">
+            <input
+              id="quality-slider"
+              type="range"
+              class="range-input"
+              min="10"
+              max="100"
+              step="1"
+              value="90"
+            />
+            <span id="quality-value" class="quality-badge">Lossless</span>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <span class="control-label">Scale factor</span>
+          <div class="segmented" role="radiogroup" aria-label="Device scale factor">
+            <button type="button" class="segmented-btn active" data-scale="1" aria-checked="true" role="radio">1x</button>
+            <button type="button" class="segmented-btn" data-scale="2" aria-checked="false" role="radio">2x</button>
+            <button type="button" class="segmented-btn" data-scale="3" aria-checked="false" role="radio">3x</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Viewport Settings -->
+      <section class="config-card">
+        <div class="config-card-header">
+          <span class="section-label">Viewport</span>
+          <label class="inline-toggle" for="opt-current-viewport">
+            <span id="current-viewport-label" class="inline-toggle-text">Use current viewport</span>
+            <span class="switch">
+              <input id="opt-current-viewport" type="checkbox" checked />
+              <span class="switch-track"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="viewport-grid">
+          <label class="dimension-field">
+            <span class="dimension-prefix">W</span>
+            <input
+              id="viewport-width"
+              type="number"
+              min="320"
+              max="3840"
+              step="1"
+              value="1280"
+              aria-label="Viewport width in pixels"
+            />
+            <span class="dimension-suffix">px</span>
+          </label>
+
+          <span class="dimension-x" aria-hidden="true">×</span>
+
+          <label class="dimension-field">
+            <span class="dimension-prefix">H</span>
+            <input
+              id="viewport-height"
+              type="number"
+              min="240"
+              max="3840"
+              step="1"
+              value="800"
+              aria-label="Viewport height in pixels"
+            />
+            <span class="dimension-suffix">px</span>
+          </label>
+        </div>
+
+        <div id="viewport-presets" class="preset-row hidden">
+          <button type="button" class="preset-chip" data-w="1440" data-h="900">Desktop 1440×900</button>
+          <button type="button" class="preset-chip" data-w="1280" data-h="800">Laptop 1280×800</button>
+          <button type="button" class="preset-chip" data-w="390" data-h="844">Mobile 390×844</button>
+        </div>
+      </section>
+
+      <!-- Capture Options -->
+      <section class="config-card">
+        <div class="option-row option-row-primary">
+          <div class="option-copy">
+            <label for="opt-full-page" class="option-title">Capture the entire webpage</label>
+            <span class="option-desc">Full height beyond the visible viewport</span>
+          </div>
+          <label class="switch">
+            <input id="opt-full-page" type="checkbox" checked />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div class="advanced-divider"></div>
+
+        <button
+          id="btn-toggle-advanced"
+          type="button"
+          class="advanced-trigger"
+          aria-expanded="false"
+          aria-controls="advanced-options-panel"
+        >
+          <span class="advanced-trigger-left">
+            <svg class="chevron-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+            <span>Advanced options</span>
+          </span>
+          <span id="advanced-summary" class="advanced-summary">Wait for load</span>
+        </button>
+
+        <div id="advanced-options-panel" class="advanced-panel hidden">
+          <div class="option-row">
+            <label for="opt-block-cookies" class="option-title">Block cookie banners</label>
+            <label class="switch">
+              <input id="opt-block-cookies" type="checkbox" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="option-row">
+            <label for="opt-block-ads" class="option-title">Block advertisements</label>
+            <label class="switch">
+              <input id="opt-block-ads" type="checkbox" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="option-row">
+            <label for="opt-wait-load" class="option-title">Wait for page to finish loading</label>
+            <label class="switch">
+              <input id="opt-wait-load" type="checkbox" checked />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="option-row">
+            <label for="opt-use-cache" class="option-title">Use cache</label>
+            <label class="switch">
+              <input id="opt-use-cache" type="checkbox" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Action & Feedback -->
+      <div id="capture-error-box" class="alert alert-error hidden" role="alert"></div>
+
+      <div id="capture-progress-box" class="progress-box hidden">
+        <div class="progress-top">
+          <span id="capture-progress-stage" class="progress-stage">Preparing capture...</span>
+          <button id="btn-cancel-capture" type="button" class="link-btn">Cancel</button>
+        </div>
+        <div class="progress-track">
+          <div id="capture-progress-fill" class="progress-fill" style="width: 10%"></div>
+        </div>
+      </div>
+
+      <div class="primary-action-wrap">
+        <button id="btn-render" type="button" class="btn btn-primary btn-lg btn-block">
+          <svg id="render-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span id="render-spinner" class="spinner hidden" aria-hidden="true"></span>
+          <span id="render-label">Render Screenshot</span>
+        </button>
+
+        <button id="btn-view-last" type="button" class="btn btn-ghost btn-sm btn-block hidden">
+          View latest captured screenshot
+        </button>
+      </div>
+    </main>
+
+    <!-- View 2: Screenshot Result Preview -->
+    <section id="view-preview" class="popup-content hidden" aria-label="Screenshot preview">
+      <div class="subview-bar">
+        <button id="btn-back-to-capture" type="button" class="btn btn-ghost btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          Change Settings
+        </button>
+        <div class="subview-status">
+          <span id="preview-status-badge" class="badge badge-success">Ready</span>
+        </div>
+      </div>
+
+      <div id="preview-warning-box" class="alert alert-warning hidden"></div>
+
+      <div class="preview-frame-card">
+        <div id="preview-scroll-box" class="preview-scroll-box" title="Click to open full-resolution preview">
+          <img id="preview-thumb-img" alt="Captured webpage preview" class="preview-thumb-img" />
+        </div>
+        <button id="btn-expand-overlay" type="button" class="preview-expand-pill" title="Open in larger preview">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9" />
+            <polyline points="9 21 3 21 3 15" />
+            <line x1="21" y1="3" x2="14" y2="10" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+          Full Preview
+        </button>
+      </div>
+
+      <div class="preview-meta-card">
+        <div id="preview-title" class="preview-page-title">Untitled Page</div>
+        <div id="preview-url" class="preview-page-url">https://example.com</div>
+        <div class="preview-pills">
+          <span id="preview-dimensions" class="badge">0 × 0 px</span>
+          <span id="preview-format" class="badge badge-indigo">PNG</span>
+          <span id="preview-size" class="badge">0 KB</span>
+          <span id="preview-scale" class="badge">1x</span>
+        </div>
+      </div>
+
+      <div class="preview-actions-primary">
+        <button id="btn-download-shot" type="button" class="btn btn-primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Download
+        </button>
+        <button id="btn-copy-shot" type="button" class="btn btn-secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          <span id="copy-btn-label">Copy</span>
+        </button>
+        <button id="btn-open-full-preview" type="button" class="btn btn-secondary" title="Open in larger preview">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+          Larger
+        </button>
+      </div>
+
+      <div class="preview-actions-secondary">
+        <button id="btn-capture-again" type="button" class="btn btn-ghost btn-sm">
+          Capture Again
+        </button>
+        <button id="btn-change-settings" type="button" class="btn btn-ghost btn-sm">
+          Change Settings &amp; Rerender
+        </button>
+      </div>
+
+      <div id="preview-action-feedback" class="alert alert-error hidden"></div>
+    </section>
+
+    <!-- View 3: Quick Capture History -->
+    <section id="view-history" class="popup-content hidden" aria-label="Recent capture history">
+      <div class="subview-bar">
+        <button id="btn-history-back" type="button" class="btn btn-ghost btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          Back
+        </button>
+        <span class="subview-heading">Recent Captures</span>
+        <div class="subview-actions">
+          <button id="btn-open-full-history" type="button" class="link-btn">Open all</button>
+        </div>
+      </div>
+
+      <div id="popup-history-meta" class="history-summary-strip">
+        <span id="popup-history-stats">0 captures</span>
+        <button id="btn-popup-clear-history" type="button" class="link-btn link-danger hidden">Clear history</button>
+      </div>
+
+      <div id="popup-clear-confirm" class="alert alert-warning hidden">
+        <div class="confirm-row">
+          <span>Delete all saved screenshots?</span>
+          <div class="confirm-btns">
+            <button id="btn-confirm-clear-yes" type="button" class="btn btn-sm btn-primary">Delete All</button>
+            <button id="btn-confirm-clear-no" type="button" class="btn btn-sm btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="popup-history-list" class="popup-history-list"></div>
+
+      <div id="popup-history-empty" class="empty-state hidden">
+        <div class="empty-title">No captures yet</div>
+        <p class="empty-desc">Render a screenshot to see your recent captures here.</p>
+        <button id="btn-empty-capture" type="button" class="btn btn-secondary btn-sm">Capture a page</button>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

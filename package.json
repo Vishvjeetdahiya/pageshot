@@ -1,0 +1,11 @@
+{
+  "name": "pageshot-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PageShot — Manifest V3 Full-Page Website Screenshot Browser Extension",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "verify:e2e": "node tests/e2e-chromium.mjs"
+  }
+}

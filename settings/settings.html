@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Settings — PageShot</title>
+  <link rel="stylesheet" href="../shared/styles.css" />
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body class="ext-page">
+  <header class="ext-topbar">
+    <div class="ext-topbar-inner">
+      <div class="ext-brand">
+        <img src="../assets/icons/icon.svg" alt="" width="30" height="30" />
+        <div>
+          <div class="ext-brand-title">PageShot</div>
+          <div class="ext-brand-sub">Capture full-page website screenshots.</div>
+        </div>
+      </div>
+
+      <nav class="ext-nav" aria-label="Extension pages">
+        <a href="../history/history.html" class="ext-nav-link">History</a>
+        <a href="settings.html" class="ext-nav-link active" aria-current="page">Settings</a>
+        <a href="../help/help.html" class="ext-nav-link">Help &amp; FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ext-main settings-main">
+    <div class="settings-header">
+      <div>
+        <h1 class="page-title">Preferences &amp; Defaults</h1>
+        <p class="page-subtitle">Configure default screenshot settings applied in the extension popup.</p>
+      </div>
+      <span id="save-pill" class="badge badge-success hidden">Saved</span>
+    </div>
+
+    <div id="settings-error" class="alert alert-error hidden"></div>
+
+    <!-- Default Image Settings -->
+    <section class="card settings-card">
+      <div class="settings-card-head">
+        <h2>Default Image Settings</h2>
+        <p>Format, compression quality, and output scale used for new captures.</p>
+      </div>
+
+      <div class="settings-rows">
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Image format</div>
+            <div class="setting-help">PNG is lossless. JPEG and WebP support quality control for smaller files.</div>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Default image format">
+            <button type="button" class="segmented-btn" data-format="png">PNG</button>
+            <button type="button" class="segmented-btn" data-format="jpeg">JPEG</button>
+            <button type="button" class="segmented-btn" data-format="webp">WebP</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="pref-quality" class="setting-label">Image quality</label>
+            <div class="setting-help">Applies to JPEG and WebP exports.</div>
+          </div>
+          <div class="quality-control">
+            <input id="pref-quality" type="range" class="range-input" min="10" max="100" step="1" />
+            <span id="pref-quality-label" class="quality-readout">90%</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Device scale factor</div>
+            <div class="setting-help">Higher scales produce denser output dimensions (1x, 2x, 3x).</div>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Default scale factor">
+            <button type="button" class="segmented-btn" data-scale="1">1x</button>
+            <button type="button" class="segmented-btn" data-scale="2">2x</button>
+            <button type="button" class="segmented-btn" data-scale="3">3x</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Default Viewport -->
+    <section class="card settings-card">
+      <div class="settings-card-head">
+        <h2>Default Viewport</h2>
+        <p>Choose whether to capture the active browser dimensions or a custom size.</p>
+      </div>
+
+      <div class="settings-rows">
+        <div class="setting-row">
+          <div>
+            <label for="pref-current-vp" class="setting-label">Use current browser viewport</label>
+            <div class="setting-help">Recommended when capturing the active tab without resizing your window.</div>
+          </div>
+          <label class="switch">
+            <input id="pref-current-vp" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Fallback viewport dimensions</div>
+            <div class="setting-help">Used when "Use current browser viewport" is disabled (320–3840 px).</div>
+          </div>
+          <div class="vp-inputs">
+            <input id="pref-vp-width" type="number" class="text-input vp-num" min="320" max="3840" aria-label="Default width" />
+            <span class="vp-sep">×</span>
+            <input id="pref-vp-height" type="number" class="text-input vp-num" min="240" max="3840" aria-label="Default height" />
+            <span class="vp-unit">px</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Default Capture Options -->
+    <section class="card settings-card">
+      <div class="settings-card-head">
+        <h2>Default Capture Options</h2>
+        <p>Controls page filtering, scrolling, loading wait behavior, and local caching.</p>
+      </div>
+
+      <div class="settings-rows">
+        <div class="setting-row">
+          <div>
+            <label for="pref-full-page" class="setting-label">Capture the entire webpage</label>
+            <div class="setting-help">Scroll and stitch all content below the visible fold.</div>
+          </div>
+          <label class="switch">
+            <input id="pref-full-page" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="pref-block-cookies" class="setting-label">Block cookie banners</label>
+            <div class="setting-help">Temporarily hides common consent banners during capture and restores them afterward.</div>
+          </div>
+          <label class="switch">
+            <input id="pref-block-cookies" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="pref-block-ads" class="setting-label">Block advertisements</label>
+            <div class="setting-help">Temporarily suppresses common ad slots and ad iframes during capture.</div>
+          </div>
+          <label class="switch">
+            <input id="pref-block-ads" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="pref-wait-load" class="setting-label">Wait for page to finish loading</label>
+            <div class="setting-help">Waits for document completion, webfonts, and lazy-loaded images while scrolling.</div>
+          </div>
+          <label class="switch">
+            <input id="pref-wait-load" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="pref-use-cache" class="setting-label">Use cache</label>
+            <div class="setting-help">Reuse a recent local capture when URL and render settings match within TTL.</div>
+          </div>
+          <label class="switch">
+            <input id="pref-use-cache" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Storage, Limits & Output -->
+    <section class="card settings-card">
+      <div class="settings-card-head">
+        <h2>Storage, Limits &amp; Output</h2>
+        <p>Keep local storage predictable and configure preview and download behavior.</p>
+      </div>
+
+      <div class="settings-rows">
+        <div class="setting-row">
+          <div>
+            <label for="pref-max-history" class="setting-label">Capture history retention</label>
+            <div class="setting-help">Oldest local screenshots are automatically pruned beyond this limit.</div>
+          </div>
+          <select id="pref-max-history" class="select-input compact-select">
+            <option value="10">10 captures</option>
+            <option value="20">20 captures</option>
+            <option value="50">50 captures</option>
+            <option value="100">100 captures</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="pref-cache-ttl" class="setting-label">Cache expiration (TTL)</label>
+            <div class="setting-help">How long cached renders remain valid when "Use cache" is enabled.</div>
+          </div>
+          <select id="pref-cache-ttl" class="select-input compact-select">
+            <option value="1">1 minute</option>
+            <option value="5">5 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">60 minutes</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="pref-max-height" class="setting-label">Maximum full-page height</label>
+            <div class="setting-help">Prevents runaway infinite-scroll pages from exhausting browser memory.</div>
+          </div>
+          <select id="pref-max-height" class="select-input compact-select">
+            <option value="12000">12,000 px</option>
+            <option value="24000">24,000 px</option>
+            <option value="36000">36,000 px</option>
+            <option value="48000">48,000 px</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="pref-save-as" class="setting-label">Ask where to save downloads</label>
+            <div class="setting-help">Show browser Save As dialog instead of saving straight to Downloads.</div>
+          </div>
+          <label class="switch">
+            <input id="pref-save-as" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <label for="pref-auto-preview" class="setting-label">Automatically open full preview tab</label>
+            <div class="setting-help">Opens the dedicated large preview studio after each capture completes.</div>
+          </div>
+          <label class="switch">
+            <input id="pref-auto-preview" type="checkbox" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Maintenance -->
+    <section class="card settings-card">
+      <div class="settings-card-head">
+        <h2>Data &amp; Reset</h2>
+        <p id="storage-info">Checking local storage usage...</p>
+      </div>
+
+      <div class="maintenance-actions">
+        <button id="btn-clear-cache" type="button" class="btn btn-secondary btn-sm">Invalidate Render Cache</button>
+        <button id="btn-clear-history" type="button" class="btn btn-secondary btn-sm">Clear Capture History</button>
+        <button id="btn-reset-defaults" type="button" class="btn btn-danger-ghost btn-sm">Reset Preferences</button>
+      </div>
+
+      <div id="maintenance-feedback" class="alert alert-info hidden"></div>
+    </section>
+  </main>
+
+  <script type="module" src="settings.js"></script>
+</body>
+</html>

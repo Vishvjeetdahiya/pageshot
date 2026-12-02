@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Screenshot Preview — PageShot</title>
+  <link rel="stylesheet" href="../shared/styles.css" />
+  <link rel="stylesheet" href="preview.css" />
+</head>
+<body class="preview-body">
+  <header class="preview-topbar">
+    <div class="preview-topbar-left">
+      <a href="../history/history.html" class="ext-brand" title="Back to Capture History">
+        <img src="../assets/icons/icon.svg" alt="" width="28" height="28" />
+        <div>
+          <div class="ext-brand-title">PageShot</div>
+        </div>
+      </a>
+
+      <div class="divider-v"></div>
+
+      <div class="preview-doc-info">
+        <div id="doc-title" class="doc-title">Loading screenshot...</div>
+        <a id="doc-url" href="#" target="_blank" rel="noopener noreferrer" class="doc-url"></a>
+      </div>
+    </div>
+
+    <div class="preview-topbar-right">
+      <div class="zoom-group" aria-label="Zoom controls">
+        <button id="btn-fit-width" type="button" class="segmented-btn active">Fit Width</button>
+        <button id="btn-actual-size" type="button" class="segmented-btn">100%</button>
+        <button id="btn-zoom-out" type="button" class="icon-btn" title="Zoom out" aria-label="Zoom out">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <span id="zoom-readout" class="zoom-readout">Fit</span>
+        <button id="btn-zoom-in" type="button" class="icon-btn" title="Zoom in" aria-label="Zoom in">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <button id="btn-recapture" type="button" class="btn btn-secondary btn-sm">
+        Capture Again
+      </button>
+
+      <button id="btn-copy" type="button" class="btn btn-secondary btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+        </svg>
+        <span id="copy-label">Copy</span>
+      </button>
+
+      <button id="btn-download" type="button" class="btn btn-primary btn-sm">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        Download
+      </button>
+
+      <nav class="preview-mini-nav" aria-label="Extension sections">
+        <a href="../history/history.html" class="btn btn-ghost btn-sm">History</a>
+        <a href="../settings/settings.html" class="btn btn-ghost btn-sm">Settings</a>
+        <a href="../help/help.html" class="btn btn-ghost btn-sm">Help</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Metadata Strip -->
+  <div id="meta-strip" class="meta-strip hidden">
+    <div class="meta-strip-inner">
+      <div class="meta-badges">
+        <span id="meta-dimensions" class="badge">0 × 0 px</span>
+        <span id="meta-format" class="badge badge-indigo">PNG</span>
+        <span id="meta-size" class="badge">0 KB</span>
+        <span id="meta-scale" class="badge">1x</span>
+        <span id="meta-viewport" class="badge">Viewport 1280×800</span>
+        <span id="meta-time" class="badge">Just now</span>
+      </div>
+      <div id="meta-flags" class="meta-flags"></div>
+    </div>
+  </div>
+
+  <div id="preview-banner" class="preview-banner hidden"></div>
+
+  <!-- Main Canvas Stage -->
+  <main id="preview-stage" class="preview-stage">
+    <div id="pending-grant-card" class="card preview-empty pending-card hidden">
+      <h2 id="pending-title">Allow site access to capture</h2>
+      <p id="pending-desc">PageShot requests permission per domain only when capturing outside the active tab or at custom mobile widths.</p>
+      <div id="pending-progress" class="alert alert-info hidden"></div>
+      <div class="empty-actions">
+        <button id="btn-grant-capture" type="button" class="btn btn-primary">
+          Allow Access &amp; Render Screenshot
+        </button>
+        <a href="../history/history.html" class="btn btn-secondary">Cancel</a>
+      </div>
+    </div>
+
+    <div id="image-frame" class="image-frame hidden">
+      <img id="full-image" alt="Full-resolution screenshot preview" class="full-image mode-fit" />
+    </div>
+
+    <div id="preview-empty" class="card preview-empty hidden">
+      <h2>Screenshot not found</h2>
+      <p>This capture may have been cleared from local storage.</p>
+      <div class="empty-actions">
+        <a href="../history/history.html" class="btn btn-primary btn-sm">View Capture History</a>
+        <a href="../help/help.html" class="btn btn-secondary btn-sm">Help &amp; FAQ</a>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="preview.js"></script>
+</body>
+</html>

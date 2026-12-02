@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Capture History — PageShot</title>
+  <link rel="stylesheet" href="../shared/styles.css" />
+  <link rel="stylesheet" href="history.css" />
+</head>
+<body class="ext-page">
+  <header class="ext-topbar">
+    <div class="ext-topbar-inner">
+      <div class="ext-brand">
+        <img src="../assets/icons/icon.svg" alt="" width="30" height="30" />
+        <div>
+          <div class="ext-brand-title">PageShot</div>
+          <div class="ext-brand-sub">Capture full-page website screenshots.</div>
+        </div>
+      </div>
+
+      <nav class="ext-nav" aria-label="Extension pages">
+        <a href="history.html" class="ext-nav-link active" aria-current="page">History</a>
+        <a href="../settings/settings.html" class="ext-nav-link">Settings</a>
+        <a href="../help/help.html" class="ext-nav-link">Help &amp; FAQ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ext-main">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">Capture History</h1>
+        <p id="storage-summary" class="page-subtitle">Loading local screenshot storage...</p>
+      </div>
+      <div class="page-head-actions">
+        <button id="btn-clear-all" type="button" class="btn btn-secondary btn-sm hidden">
+          Clear History
+        </button>
+      </div>
+    </div>
+
+    <div id="clear-confirm-banner" class="alert alert-warning clear-confirm hidden">
+      <div class="clear-confirm-inner">
+        <span>Delete all saved screenshots from local browser storage? This cannot be undone.</span>
+        <div class="clear-confirm-btns">
+          <button id="btn-clear-confirm" type="button" class="btn btn-primary btn-sm">Delete All</button>
+          <button id="btn-clear-cancel" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="search-wrap">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          class="text-input search-input"
+          placeholder="Search by page title or URL..."
+          aria-label="Search captures"
+        />
+      </div>
+
+      <div class="segmented" role="group" aria-label="Filter by format">
+        <button type="button" class="segmented-btn active" data-filter="all">All</button>
+        <button type="button" class="segmented-btn" data-filter="png">PNG</button>
+        <button type="button" class="segmented-btn" data-filter="jpeg">JPEG</button>
+        <button type="button" class="segmented-btn" data-filter="webp">WebP</button>
+      </div>
+    </div>
+
+    <div id="action-status" class="alert alert-error hidden"></div>
+
+    <section id="history-grid" class="history-grid" aria-live="polite"></section>
+
+    <section id="history-empty" class="card empty-card hidden">
+      <h2 id="empty-heading">No screenshots saved yet</h2>
+      <p id="empty-body">Open the PageShot toolbar icon on any website and click Render Screenshot to save captures locally.</p>
+    </section>
+  </main>
+
+  <script type="module" src="history.js"></script>
+</body>
+</html>
