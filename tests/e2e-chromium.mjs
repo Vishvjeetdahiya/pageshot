@@ -323,8 +323,15 @@ async function run() {
   const { server, baseUrl } = await startTestWebServer();
   const testPageUrl = `${baseUrl}/tall-page.html`;
 
+  const chromeBinary =
+    process.env.CHROME_PATH ||
+    ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find((p) =>
+      fs.existsSync(p)
+    ) ||
+    'chromium';
+
   const chromium = spawn(
-    '/usr/bin/chromium',
+    chromeBinary,
     [
       '--headless=new',
       '--no-sandbox',

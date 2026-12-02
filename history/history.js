@@ -234,6 +234,8 @@ function bindEvents() {
     els.clearConfirmBanner.classList.add('hidden');
     await renderHistory();
   });
+
+  window.addEventListener('pagehide', revokeThumbUrls);
 }
 
 async function init() {

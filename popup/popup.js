@@ -1,4 +1,4 @@
-import { IMAGE_FORMATS, STORAGE_KEYS, VIEWPORT_PRESETS } from '../shared/constants.js';
+import { IMAGE_FORMATS, STORAGE_KEYS } from '../shared/constants.js';
 import { copyBlobToClipboard, downloadBlob } from '../shared/clipboard.js';
 import {
   clearHistory,
@@ -793,6 +793,16 @@ async function init() {
   if (jobRes?.running && jobRes.job?.status === 'capturing') {
     setCapturingState(true, jobRes.job.stage || 'Capturing...', jobRes.job.progress || 20);
   }
+  window.addEventListener('pagehide', () => {
+    if (state.currentThumbUrl) {
+      URL.revokeObjectURL(state.currentThumbUrl);
+      state.currentThumbUrl = null;
+    }
+    for (const url of state.historyThumbUrls) {
+      URL.revokeObjectURL(url);
+    }
+    state.historyThumbUrls = [];
+  });
 }
 
 init();

@@ -79,8 +79,7 @@ export const DEFAULT_SETTINGS = {
 export const STORAGE_KEYS = {
   settings: 'pageshot_settings',
   activeJob: 'pageshot_active_job',
-  lastDraft: 'pageshot_popup_draft',
-  pendingCapture: 'pageshot_pending_capture'
+  lastDraft: 'pageshot_popup_draft'
 };
 
 export const RESTRICTED_SCHEMES = [

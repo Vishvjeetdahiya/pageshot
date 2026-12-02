@@ -182,18 +182,14 @@ async function navigateAndWaitViaCdp(cdp, tabId, targetUrl, { waitForLoad = true
   await delay(140);
 }
 
-async function createThumbnailFromCanvas(sourceCanvas) {
-  const srcW = sourceCanvas.width;
-  const srcH = sourceCanvas.height;
+async function renderThumbnail(imageSource, srcW, srcH) {
   const maxW = CAPTURE_LIMITS.thumbnailMaxWidth;
   const maxH = CAPTURE_LIMITS.thumbnailMaxHeight;
-
   const scale = Math.min(1, maxW / srcW);
   const thumbW = Math.max(1, Math.round(srcW * scale));
   const fullScaledH = Math.max(1, Math.round(srcH * scale));
   const thumbH = Math.min(maxH, fullScaledH);
   const croppedPreview = fullScaledH > maxH;
-
   const srcCropH = Math.min(srcH, Math.round(thumbH / scale));
 
   const thumbCanvas = new OffscreenCanvas(thumbW, thumbH);
@@ -202,41 +198,20 @@ async function createThumbnailFromCanvas(sourceCanvas) {
   ctx.fillRect(0, 0, thumbW, thumbH);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(sourceCanvas, 0, 0, srcW, srcCropH, 0, 0, thumbW, thumbH);
+  ctx.drawImage(imageSource, 0, 0, srcW, srcCropH, 0, 0, thumbW, thumbH);
 
-  const blob = await thumbCanvas.convertToBlob({ type: 'image/webp', quality: 0.84 });
-  return { thumbnailBlob: blob, previewCropped: croppedPreview };
+  const thumbnailBlob = await thumbCanvas.convertToBlob({ type: 'image/webp', quality: 0.84 });
+  return { thumbnailBlob, previewCropped: croppedPreview };
 }
 
 async function createThumbnailFromBlob(fullBlob) {
   const bitmap = await createImageBitmap(fullBlob);
   try {
-    const srcW = bitmap.width;
-    const srcH = bitmap.height;
-    const maxW = CAPTURE_LIMITS.thumbnailMaxWidth;
-    const maxH = CAPTURE_LIMITS.thumbnailMaxHeight;
-
-    const scale = Math.min(1, maxW / srcW);
-    const thumbW = Math.max(1, Math.round(srcW * scale));
-    const fullScaledH = Math.max(1, Math.round(srcH * scale));
-    const thumbH = Math.min(maxH, fullScaledH);
-    const croppedPreview = fullScaledH > maxH;
-    const srcCropH = Math.min(srcH, Math.round(thumbH / scale));
-
-    const thumbCanvas = new OffscreenCanvas(thumbW, thumbH);
-    const ctx = thumbCanvas.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, thumbW, thumbH);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bitmap, 0, 0, srcW, srcCropH, 0, 0, thumbW, thumbH);
-
-    const blob = await thumbCanvas.convertToBlob({ type: 'image/webp', quality: 0.84 });
+    const thumb = await renderThumbnail(bitmap, bitmap.width, bitmap.height);
     return {
-      width: srcW,
-      height: srcH,
-      thumbnailBlob: blob,
-      previewCropped: croppedPreview
+      width: bitmap.width,
+      height: bitmap.height,
+      ...thumb
     };
   } finally {
     bitmap.close();
@@ -297,7 +272,7 @@ async function encodeTileBitmaps({ tiles, logicalWidth, logicalHeight, options }
     throw new Error('Rendered image was empty.');
   }
 
-  const thumb = await createThumbnailFromCanvas(canvas);
+  const thumb = await renderThumbnail(canvas, canvas.width, canvas.height);
   return {
     fullBlob,
     imageWidth: geometry.outputWidth,
@@ -711,8 +686,7 @@ async function captureViaCdp({
   }
 }
 
-/* ---------- Fallback Scroll-and-Stitch Engine (used only if DevTools is already open on active tab) ---------- */
-
+// Fallback capture path when Chrome DevTools already holds a debugger session on the active tab
 async function captureVisibleTabThrottled(windowId) {
   const elapsed = Date.now() - lastCaptureVisibleTime;
   if (elapsed < CAPTURE_LIMITS.minCaptureIntervalMs) {
@@ -840,7 +814,7 @@ async function captureViaFallbackVisibleTab({ tabId, windowId, targetUrl, option
       type: formatMeta.mimeType,
       quality: formatMeta.supportsQuality ? options.quality / 100 : undefined
     });
-    const thumb = await createThumbnailFromCanvas(canvas);
+    const thumb = await renderThumbnail(canvas, canvas.width, canvas.height);
     return {
       fullBlob,
       imageWidth: geometry.outputWidth,
@@ -863,8 +837,6 @@ async function captureViaFallbackVisibleTab({ tabId, windowId, targetUrl, option
     }
   }
 }
-
-/* ---------- Main Orchestration ---------- */
 
 async function runCaptureJob(request) {
   const startedAt = Date.now();
@@ -1058,6 +1030,9 @@ async function runCaptureJob(request) {
 }
 
 async function handleDownloadCapture({ captureId, saveAs }) {
+  if (typeof captureId !== 'string' || !captureId) {
+    throw new Error('Invalid screenshot ID.');
+  }
   const full = await getCaptureFull(captureId);
   if (!full?.fullBlob || !full.meta) {
     throw new Error('Screenshot data is no longer available.');
@@ -1071,15 +1046,17 @@ async function handleDownloadCapture({ captureId, saveAs }) {
   });
 }
 
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (!message || !message.type) return false;
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (sender?.id !== chrome.runtime.id) return false;
+  if (!message || typeof message.type !== 'string') return false;
 
   if (message.type === 'START_CAPTURE') {
     if (activeJobControl) {
       sendResponse({ ok: false, busy: true, error: 'A screenshot capture is already in progress.' });
       return false;
     }
-    runCaptureJob(message.payload || {})
+    const payload = message.payload && typeof message.payload === 'object' ? message.payload : {};
+    runCaptureJob(payload)
       .then(sendResponse)
       .catch((err) => sendResponse({ ok: false, error: err?.message || 'Capture failed.' }));
     return true;

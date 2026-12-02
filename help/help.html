@@ -133,7 +133,7 @@
         <details class="faq-item">
           <summary>Why do certain websites fail to capture?</summary>
           <div class="faq-answer">
-            Browser security policies block extensions from injecting scripts or capturing screenshots on internal pages such as <code>chrome://</code>, <code>edge://</code>, <code>about:</code>, extension settings, PDF viewer frames, and the Chrome Web Store. Local <code>file://</code> URLs also require turning on <em>Allow access to file URLs</em> in extension settings. If you enter a URL manually outside the active tab, Chrome prompts once for permission to access that domain.
+            Browser security policies block extensions from attaching or capturing screenshots on internal pages such as <code>chrome://</code>, <code>edge://</code>, <code>about:</code>, extension pages, Chrome's PDF viewer, and the Chrome Web Store. Local <code>file://</code> URLs also require turning on <em>Allow access to file URLs</em> in extension settings. When capturing a URL outside the active tab, PageShot loads it cleanly in a temporary background tab via <code>chrome.debugger</code>.
           </div>
         </details>
 

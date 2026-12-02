@@ -1,6 +1,15 @@
 node_modules/
 .DS_Store
+Thumbs.db
 *.log
 *.zip
+*.crx
+*.pem
+.env
+.env.*
 dist/
 coverage/
+tmp/
+.tmp/
+pageshot-profile*/
+chrome-profile*/

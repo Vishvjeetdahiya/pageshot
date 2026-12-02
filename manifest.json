@@ -11,10 +11,6 @@
     "downloads",
     "debugger"
   ],
-  "optional_host_permissions": [
-    "http://*/*",
-    "https://*/*"
-  ],
   "action": {
     "default_popup": "popup/popup.html",
     "default_title": "PageShot — Full-Page Screenshot",

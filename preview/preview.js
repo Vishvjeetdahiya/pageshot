@@ -1,4 +1,3 @@
-import { STORAGE_KEYS } from '../shared/constants.js';
 import { copyBlobToClipboard, downloadBlob } from '../shared/clipboard.js';
 import { getCaptureFull, getLatestCaptureMeta } from '../shared/db.js';
 import { getSettings } from '../shared/settings.js';
@@ -35,11 +34,6 @@ const els = {
   metaFlags: document.getElementById('meta-flags'),
 
   previewBanner: document.getElementById('preview-banner'),
-  pendingGrantCard: document.getElementById('pending-grant-card'),
-  pendingTitle: document.getElementById('pending-title'),
-  pendingDesc: document.getElementById('pending-desc'),
-  pendingProgress: document.getElementById('pending-progress'),
-  btnGrantCapture: document.getElementById('btn-grant-capture'),
   imageFrame: document.getElementById('image-frame'),
   fullImage: document.getElementById('full-image'),
   previewEmpty: document.getElementById('preview-empty')
@@ -49,7 +43,6 @@ const state = {
   record: null,
   imageUrl: null,
   settings: null,
-  pendingJob: null,
   zoomMode: 'fit',
   zoomScale: 1
 };
@@ -153,7 +146,6 @@ function renderCapture(data) {
     showBanner(null, '');
   }
 
-  els.pendingGrantCard.classList.add('hidden');
   els.previewEmpty.classList.add('hidden');
   els.metaStrip.classList.remove('hidden');
   els.imageFrame.classList.remove('hidden');
@@ -195,7 +187,6 @@ async function handleRecapture() {
     }
 
     const updatedUrl = new URL(window.location.href);
-    updatedUrl.searchParams.delete('pending');
     updatedUrl.searchParams.set('id', response.captureId);
     window.history.replaceState(null, '', updatedUrl.toString());
 
@@ -206,66 +197,6 @@ async function handleRecapture() {
   } finally {
     els.btnRecapture.disabled = false;
     els.btnRecapture.textContent = 'Capture Again';
-  }
-}
-
-async function runPendingCapture() {
-  const job = state.pendingJob;
-  if (!job) return;
-
-  els.btnGrantCapture.disabled = true;
-  els.btnGrantCapture.textContent = 'Requesting access...';
-  els.pendingProgress.className = 'alert alert-info';
-  els.pendingProgress.classList.remove('hidden');
-  els.pendingProgress.textContent = `Requesting access to ${job.hostname || job.url}...`;
-
-  try {
-    if (job.originPattern) {
-      const granted = await chrome.permissions.request({ origins: [job.originPattern] });
-      if (!granted) {
-        els.pendingProgress.className = 'alert alert-warning';
-        els.pendingProgress.textContent = `Permission for ${job.hostname} was denied. Grant site access to capture this page.`;
-        els.btnGrantCapture.disabled = false;
-        els.btnGrantCapture.textContent = 'Allow Access & Render Screenshot';
-        return;
-      }
-    }
-
-    els.btnGrantCapture.textContent = 'Rendering...';
-    els.pendingProgress.textContent = 'Opening target page and capturing screenshot...';
-
-    const response = await chrome.runtime.sendMessage({
-      type: 'START_CAPTURE',
-      payload: {
-        ...job,
-        activeTabId: null,
-        activeWindowId: null,
-        activeTabUrl: '',
-        suppressAutoOpen: true
-      }
-    });
-
-    if (!response?.ok) {
-      els.pendingProgress.className = 'alert alert-error';
-      els.pendingProgress.textContent = response?.error || 'Screenshot capture failed.';
-      els.btnGrantCapture.disabled = false;
-      els.btnGrantCapture.textContent = 'Retry Capture';
-      return;
-    }
-
-    await chrome.storage.local.remove(STORAGE_KEYS.pendingCapture);
-    const updatedUrl = new URL(window.location.href);
-    updatedUrl.searchParams.delete('pending');
-    updatedUrl.searchParams.set('id', response.captureId);
-    window.history.replaceState(null, '', updatedUrl.toString());
-
-    const data = await getCaptureFull(response.captureId);
-    renderCapture(data);
-  } catch (err) {
-    els.pendingProgress.className = 'alert alert-error';
-    els.pendingProgress.textContent = err?.message || 'Unable to start capture.';
-    els.btnGrantCapture.disabled = false;
-    els.btnGrantCapture.textContent = 'Retry Capture';
   }
 }
 
@@ -315,13 +246,11 @@ function bindEvents() {
   });
 
   els.btnRecapture.addEventListener('click', handleRecapture);
-  els.btnGrantCapture.addEventListener('click', runPendingCapture);
 
-  chrome.runtime.onMessage.addListener((message) => {
-    if (message?.type === 'CAPTURE_PROGRESS' && message.job?.status === 'capturing' && state.pendingJob) {
-      els.pendingProgress.className = 'alert alert-info';
-      els.pendingProgress.classList.remove('hidden');
-      els.pendingProgress.textContent = message.job.stage || 'Capturing...';
+  window.addEventListener('pagehide', () => {
+    if (state.imageUrl) {
+      URL.revokeObjectURL(state.imageUrl);
+      state.imageUrl = null;
     }
   });
 }
@@ -331,24 +260,6 @@ async function init() {
   state.settings = await getSettings();
 
   const params = new URLSearchParams(window.location.search);
-  if (params.get('pending') === '1') {
-    const res = await chrome.storage.local.get(STORAGE_KEYS.pendingCapture);
-    const pending = res?.[STORAGE_KEYS.pendingCapture];
-    if (pending?.url) {
-      state.pendingJob = pending;
-      els.docTitle.textContent = pending.hostname || pending.url;
-      els.docUrl.textContent = pending.url;
-      els.docUrl.href = pending.url;
-      els.pendingTitle.textContent = `Allow access to ${pending.hostname || 'this site'}`;
-      els.pendingDesc.textContent = `PageShot needs one-time site access to open and capture ${pending.url} at your chosen settings.`;
-      els.btnDownload.disabled = true;
-      els.btnCopy.disabled = true;
-      els.btnRecapture.disabled = true;
-      els.pendingGrantCard.classList.remove('hidden');
-      return;
-    }
-  }
-
   let captureId = params.get('id');
   if (!captureId) {
     const latest = await getLatestCaptureMeta();

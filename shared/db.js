@@ -175,8 +175,19 @@ export async function findCachedCapture(cacheKey, ttlMs) {
       return null;
     }
 
-    const full = await getCaptureFull(newest.id);
-    if (!full?.fullBlob) return null;
+    const full = await new Promise((resolve, reject) => {
+      const tx = db.transaction([STORE_META, STORE_BLOBS], 'readonly');
+      const metaReq = tx.objectStore(STORE_META).get(newest.id);
+      const blobReq = tx.objectStore(STORE_BLOBS).get(newest.id);
+      let meta = null;
+      let blobRow = null;
+      metaReq.onsuccess = () => { meta = metaReq.result || null; };
+      blobReq.onsuccess = () => { blobRow = blobReq.result || null; };
+      tx.oncomplete = () => {
+        resolve(meta && blobRow?.blob ? { meta, fullBlob: blobRow.blob } : null);
+      };
+      tx.onerror = () => reject(tx.error);
+    });
     return full;
   } finally {
     db.close();
